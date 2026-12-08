@@ -3262,6 +3262,16 @@ pub fn launch_gpui_app(title: &str, width: f64, height: f64, window_id: u32) {
         )
         .expect("Failed to open GPUI window");
 
+        // macOS: bring the application to the front with its window, as
+        // macOS applications do when they open. A bare executable launched
+        // from a shell is otherwise left behind the frontmost application,
+        // with no key window, so it receives no keys until the user clicks
+        // it. Linux and Windows are left alone: there the window manager
+        // decides focus, and GPUI's `activate` is a no-op on both (Linux
+        // logs that it is not implemented; Windows does nothing).
+        #[cfg(target_os = "macos")]
+        cx.activate(true);
+
         spawn_shutdown_poller(cx, auto_quit_ms);
         spawn_ticker(cx);
     });

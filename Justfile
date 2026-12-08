@@ -138,6 +138,12 @@ test-gui-window-frame:
 test-window-backend:
     LD_LIBRARY_PATH=rust/target/debug:${LD_LIBRARY_PATH:-} nim c -r --nimcache:nimcache/test_window_backend tests/test_window_backend.nim
 
+# macOS only: the window a launch opens is active and its application is the
+# frontmost one (the shim activates it when the window opens, `gpui_app.rs`).
+# Needs a live, unlocked GUI session and the windowed shim (`just plat37-shims`).
+test-window-activation:
+    nim c -r --nimcache:nimcache/test_window_activation -d:gpuiBackend --path:../isonim/src -d:gpuiShimPath=$PWD/rust/target/plat37/libgpui_nim_shim.windowed.dylib tests/test_window_activation.nim
+
 # The loading boundary (`isonim_gpui/loading`): isonim's conformance suite
 # over the shim, the same scenarios every IsoNim renderer runs over its own
 # backend, then the fallback as the shim's tree and the window see it.
