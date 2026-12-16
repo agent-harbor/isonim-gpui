@@ -335,7 +335,11 @@ BENCHMARKS=(
 #     nine. isonim's shared conformance suite gained two scenarios between
 #     the pins `db4c4a4c` and `dc62a0bf` (isonim `a903da00`, `d3a00ab5`).
 #     No other subject's count moved.
-EXPECTED_CASES=441
+# 2026-12-16, at `5c54b48` with `gpui_get_style`: 442.
+#   * 441 -> 442: rust 253 -> 254 (`lib.rs`'s `test_get_style`, +1).
+#     `test_bindings` stays 1 checkpoint (covers `gpui_get_style`) and
+#     `test_renderer`'s style read-back checks sit in `block styleApplication`.
+EXPECTED_CASES=442
 
 total_cases=0
 failed_steps=()

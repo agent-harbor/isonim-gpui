@@ -396,6 +396,47 @@ block styleApplication:
   r.setStyle(el, "border-radius", "4px")
   r.setStyle(el, "cursor", "pointer")
 
+  # Style read-back via gpui_get_style: set, read back, overwrite, and missing
+  proc readStyle(node: GpuiElement; prop: string): (uint64, string) =
+    let needed = gpui_get_style(node, prop.cstring, nil, 0)
+    if needed == 0:
+      return (0'u64, "")
+    var buf = newString(int(needed) + 1)
+    let got = gpui_get_style(node, prop.cstring, addr buf[0], uint64(buf.len))
+    assert got == needed, "sizing and copy calls should agree"
+    buf.setLen(int(needed))
+    (got, buf)
+
+  # Style set through renderer.setStyle is stored under its mapped shim key
+  let (bgLen, bgVal) = readStyle(el, "bg")
+  assert bgLen == 7'u64 and bgVal == "#ff0000",
+    "expected stored bg '#ff0000', got: " & bgVal
+
+  # Direct gpui_set_style / gpui_get_style round-trip: set, overwrite, missing
+  gpui_set_style(el, "ink-color".cstring, "#1a2b3c".cstring)
+  let (cLen1, cVal1) = readStyle(el, "ink-color")
+  assert cLen1 == 7'u64 and cVal1 == "#1a2b3c",
+    "gpui_get_style should return exact value set, got: " & cVal1
+
+  gpui_set_style(el, "ink-color".cstring, "rgb(12, 34, 56)".cstring)
+  let (cLen2, cVal2) = readStyle(el, "ink-color")
+  assert cLen2 == 15'u64 and cVal2 == "rgb(12, 34, 56)",
+    "gpui_get_style should return overwritten value, got: " & cVal2
+
+  # Style that was never set returns 0 (same "not set" answer as gpui_get_attribute)
+  assert gpui_get_style(el, "never-set".cstring, nil, 0) == 0'u64
+  var probe: array[16, char]
+  probe[0] = 'X'
+  assert gpui_get_style(el, "never-set".cstring, addr probe[0], 16'u64) == 0'u64
+  assert probe[0] == 'X', "missing style should leave buffer untouched"
+  assert gpui_get_style(nil, "ink-color".cstring, nil, 0) == 0'u64
+
+  # Short buffer truncates, NUL-terminates, and still reports full length
+  var shortBuf: array[6, char]
+  let shortLen = gpui_get_style(el, "ink-color".cstring, addr shortBuf[0], 6'u64)
+  assert shortLen == 15'u64, "short buffer should still return full byte length"
+  assert $cast[cstring](addr shortBuf[0]) == "rgb(1",
+    "short buffer should truncate and NUL-terminate"
 
   # Every cursor name reaches the plan; one outside the set is reported there.
   block:

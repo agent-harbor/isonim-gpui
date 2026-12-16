@@ -45,10 +45,12 @@ rust-test:
 rust-test-window-frame:
     cd rust && cargo test -p gpui-nim-shim --features gpui-backend --test test_mac_window_frame
 
-# Run Nim tests (requires Rust shim to be built: just rust-build)
-test:
+# Run Nim tests (builds the default Rust shim if needed)
+test: rust-build
     nim c -r --hints:off tests/test_nimcache_is_worktree_local.nim
     LD_LIBRARY_PATH=rust/target/debug:${LD_LIBRARY_PATH:-} nim c -r --nimcache:nimcache/test_basic tests/test_basic.nim
+    LD_LIBRARY_PATH=rust/target/debug:${LD_LIBRARY_PATH:-} nim c -r --nimcache:nimcache/test_bindings tests/test_bindings.nim
+    LD_LIBRARY_PATH=rust/target/debug:${LD_LIBRARY_PATH:-} nim c -r --nimcache:nimcache/test_renderer tests/test_renderer.nim
 
 # Check that the bindings compile (compile-time verification of all 40 symbols)
 nim-check-bindings:

@@ -406,6 +406,9 @@ proc gpui_get_text_content*(node: GpuiElement; buf: pointer; bufLen: uint64): ui
 proc gpui_get_attribute*(node: GpuiElement; name: cstring; buf: pointer; bufLen: uint64): uint64
   {.importc: "gpui_get_attribute".}
 
+proc gpui_get_style*(node: GpuiElement; prop: cstring; buf: pointer; bufLen: uint64): uint64
+  {.importc: "gpui_get_style".}
+
 proc gpui_snapshot_tree*(root: GpuiElement; buf: pointer; bufLen: uint64): uint64
   {.importc: "gpui_snapshot_tree".}
   ## The subtree under `root` in pre-order: per node its id (u64), its
